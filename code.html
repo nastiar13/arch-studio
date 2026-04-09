@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+          tailwind.config = {
+            darkMode: "class",
+            theme: {
+              extend: {
+                "colors": {
+                        "background": "#f9f9f9",
+                        "on-secondary": "#ffffff",
+                        "secondary": "#5e5e5e",
+                        "outline-variant": "#c6c6c6",
+                        "on-tertiary-fixed": "#ffffff",
+                        "surface": "#f9f9f9",
+                        "secondary-container": "#d5d4d4",
+                        "on-tertiary": "#e2e2e2",
+                        "surface-container-highest": "#e2e2e2",
+                        "on-background": "#1a1c1c",
+                        "on-surface": "#1a1c1c",
+                        "secondary-fixed-dim": "#acabab",
+                        "primary": "#000000",
+                        "inverse-primary": "#c6c6c6",
+                        "primary-fixed-dim": "#474747",
+                        "on-error-container": "#410002",
+                        "error": "#ba1a1a",
+                        "inverse-on-surface": "#f0f1f1",
+                        "tertiary": "#3a3c3c",
+                        "on-secondary-fixed-variant": "#3b3b3c",
+                        "surface-container-low": "#f3f3f4",
+                        "surface-container-high": "#e8e8e8",
+                        "tertiary-fixed": "#5d5f5f",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "on-surface-variant": "#474747",
+                        "surface-variant": "#e2e2e2",
+                        "surface-container": "#eeeeee",
+                        "on-primary-container": "#ffffff",
+                        "on-tertiary-fixed-variant": "#e2e2e2",
+                        "on-primary": "#e2e2e2",
+                        "on-tertiary-container": "#ffffff",
+                        "on-primary-fixed-variant": "#e2e2e2",
+                        "surface-bright": "#f9f9f9",
+                        "inverse-surface": "#2f3131",
+                        "outline": "#777777",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#c7c6c6",
+                        "primary-fixed": "#5e5e5e",
+                        "primary-container": "#3b3b3b",
+                        "surface-dim": "#dadada",
+                        "tertiary-container": "#737575",
+                        "surface-tint": "#5e5e5e",
+                        "on-primary-fixed": "#ffffff",
+                        "on-secondary-container": "#1b1c1c",
+                        "tertiary-fixed-dim": "#454747"
+                },
+                "borderRadius": {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "9999px"
+                },
+                "fontFamily": {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                }
+              },
+            },
+          }
+    </script>
+<style>
+        body { background-color: #ffffff; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        body.detail-active { overflow: hidden; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Smooth architectural transition classes */
+        .project-section { 
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), 
+                        transform 1.2s cubic-bezier(0.2, 0, 0.3, 1); /* Slower, more graceful zoom */
+            transform-origin: center center;
+        }
+        .fade-out { opacity: 0; pointer-events: none; transform: translateY(20px); }
+        
+        .transitioning-hero {
+            position: fixed !important;
+            z-index: 100;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .transitioning-text {
+            position: fixed !important;
+            z-index: 101;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        #detail-content {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s, transform 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+        }
+        #detail-content.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .back-button {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .back-button.show {
+            opacity: 1;
+        }
+
+        /* Scroll-triggered full card scaling */
+        body.is-scrolling .project-section {
+            transform: scale(0.95);
+        }
+    
+        #search-overlay {
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
+        }
+        #search-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #search-overlay:not(.hidden) {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .search-category {
+            transition: color 0.3s ease;
+        }
+        .search-category.active {
+            color: #000000;
+            font-weight: 700;
+        }
+        .search-category:not(.active) {
+            color: #acabab;
+        }
+        .search-input-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .search-cursor {
+            width: 2px;
+            height: 24px;
+            background-color: #000;
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-white/80 dark:bg-black/80 backdrop-blur-md border-b border-black/5">
+<div class="flex justify-between items-center w-full px-12 py-8">
+<div class="flex items-center gap-4">
+<button class="back-button material-symbols-outlined text-black hidden" id="search-trigger" onclick="toggleSearch()">arrow_back</button>
+<div class="text-xl font-bold tracking-tighter text-black dark:text-white">STUDIO</div>
+</div>
+<div class="hidden md:flex gap-x-8 items-center">
+<a class="font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black dark:text-white border-b border-black dark:border-white pb-1" href="#">ARCHITECTURE</a>
+<a class="font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-opacity duration-300" href="#">INTERIORS</a>
+<a class="font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-opacity duration-300" href="#">LANDSCAPE</a>
+<a class="font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-opacity duration-300" href="#">PLANNING</a>
+<a class="font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-opacity duration-300" href="#">PRODUCTS</a>
+<div class="flex items-center gap-1 font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-opacity duration-300">
+<span>COMPLETED</span>
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-black dark:text-white" id="search-trigger" onclick="toggleSearch()">search</button>
+<button class="md:hidden material-symbols-outlined text-black dark:text-white" id="search-trigger" onclick="toggleSearch()">menu</button>
+</div>
+</div>
+</nav>
+<div class="fixed inset-0 bg-white/95 backdrop-blur-md z-[70] hidden flex flex-col items-center justify-start pt-32" id="search-overlay">
+<div class="w-full max-w-md px-8">
+<div class="flex justify-end mb-12">
+<button class="material-symbols-outlined text-black text-3xl" onclick="toggleSearch()">close</button>
+</div>
+<div class="flex flex-col items-start">
+<div class="search-input-container mb-8">
+<span class="material-symbols-outlined text-2xl">search</span>
+<div class="search-cursor"></div>
+</div>
+<div class="flex flex-col gap-4">
+<a class="search-category font-['Inter'] uppercase tracking-[0.2em] text-lg" href="#">COMPLETED</a>
+<a class="search-category font-['Inter'] uppercase tracking-[0.2em] text-lg" href="#">FRANCE</a>
+<a class="search-category active font-['Inter'] uppercase tracking-[0.2em] text-lg" href="#">EDUCATION</a>
+<a class="search-category font-['Inter'] uppercase tracking-[0.2em] text-lg" href="#">MUSEUM</a>
+<a class="search-category font-['Inter'] uppercase tracking-[0.2em] text-lg" href="#">SUSTAINABILITY</a>
+</div>
+</div>
+</div>
+</div>
+<!-- SideNavBar -->
+<aside class="hidden lg:flex fixed left-0 top-0 h-full w-64 z-40 bg-[#f3f3f4] dark:bg-[#1a1a1a] flex-col pt-32 px-8 gap-y-4">
+<div class="flex flex-col mb-4">
+<span class="font-['Inter'] uppercase tracking-[0.05em] text-[10px] text-[#474747] dark:text-[#a3a3a3]">PROJECT SPECS</span>
+<span class="text-[8px] tracking-[0.2em] font-light opacity-50">TECHNICAL DATA</span>
+</div>
+<div class="flex flex-col gap-y-6">
+<div class="flex items-center gap-3 text-black dark:text-white font-bold cursor-pointer group">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+<span class="font-['Inter'] uppercase tracking-[0.1em] text-[10px]">LOCATION</span>
+</div>
+<div class="flex items-center gap-3 text-[#474747] dark:text-[#a3a3a3] hover:text-black dark:hover:text-white transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span class="font-['Inter'] uppercase tracking-[0.1em] text-[10px]">YEAR</span>
+</div>
+<div class="flex items-center gap-3 text-[#474747] dark:text-[#a3a3a3] hover:text-black dark:hover:text-white transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-[18px]">domain</span>
+<span class="font-['Inter'] uppercase tracking-[0.1em] text-[10px]">SECTOR</span>
+</div>
+<div class="flex items-center gap-3 text-[#474747] dark:text-[#a3a3a3] hover:text-black dark:hover:text-white transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span class="font-['Inter'] uppercase tracking-[0.1em] text-[10px]">STATUS</span>
+</div>
+</div>
+<div class="mt-auto pb-12">
+<div class="h-[1px] w-full bg-black/10 dark:bg-white/10 mb-6"></div>
+<p class="text-[9px] leading-relaxed text-[#474747] dark:text-[#a3a3a3] uppercase tracking-widest">
+            Curating space through the lens of structural silence.
+        </p>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="lg:ml-64 pt-48 pb-64 px-6 md:px-12 flex flex-col items-center" id="main-content">
+<div class="max-w-6xl w-full flex flex-col gap-y-48">
+<!-- Project Section 01 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4">
+<img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/>
+</div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">NOT A HOTEL Setouchi</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">SAGISHIMA, JAPAN</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    Integration of spiral architectural forms within the undulating topography of the Seto Inland Sea.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="NOT A HOTEL Setouchi" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000 ease-in-out" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDei7O2myHlzux38waXPZPn7x8NcV0BHP-V_5slc2-RWkRIC9sdjR0XqYoLhHF5MSfeAAato8HKzmQkr8aTHp-5-T1LGUIXSN-2IC8gjpxoCav4Tb8-OFhTH5Zz26lJVYltoRTyZvk8xbAC1PyHljUkDTEQ6n7eUCUlDWDBBW-1xVLZZnXF6AsN6A5c_OTQb9L0w2utAoUutfR88aYD6L1Fy93mr9eq7YSM_B3360886pQSi8U6Mfzml_lldv3iNV82iUPdCE94na8"/>
+</div>
+</div>
+</section>
+<!-- Project Section 02 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4">
+<img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/>
+</div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">The Monolith Pavilion</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">VALS, SWITZERLAND</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    A dialogue between raw stone and subterranean voids, carved directly into the Alpine mountain face.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="The Monolith Pavilion" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000 ease-in-out" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNSfnmPjPSUanDvhyjzn942DoxCuRg_3w3YoGQNgcNCYMB1W4zhuz3_OwktJwNCN8NHPQuyYNb4Idly7XG0ZmkXVHWHhucsa-1OqX5UdQPR_wW6Maj7ZEdajEvLVGUjyyFGluUqcmKp0YuUXQblfHtxh0ibZpJ5DAVhwveJn31G5Lc13MXkCFNvqgAs4AD8I-7P22NZEfDSWLy6OBOS7taIOQwMBErHQGYYGD2wceTl1QqQ9Dli3u9d5itOMqtjAeZr5eAuRoc3JU"/>
+</div>
+</div>
+</section>
+<!-- Project Section 03 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4">
+<img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/>
+</div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">Observatory House</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">OAXACA, MEXICO</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    Framing the horizon through precise apertures, the structure acts as a static lens for the changing sky.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="Observatory House" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000 ease-in-out" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCj1JHLUODT0UIRgIBd4hpz7KFRU_Rqif3hFUNBXXdQjIYjeVlQ66pxhR2P_C267hVJG-Dsw4zANmcK1l0GeEXtO_14zz9brz_nHT32PFLkPAoI6NvZAzW31vKx16p00rk10zT_uxG7NsZ0BV5hvTj26J1Urs0aoL0ajGpXUSFcjOh-gnwwAQOQTh_hNFSbQljWYPO5eyaunIEsIYweldFgcFO9gGkIA4h4BcB4mQJARSfMRNirCQUtSBKwRme2hDBVIenVLj9G9rM"/>
+</div>
+</div>
+</section>
+<!-- Project Section 04 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4"><img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/></div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">The Obsidian Library</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">REYKJAVIK, ICELAND</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    A volcanic glass monolith sheltering the written word within a fractured, light-filled core.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="The Obsidian Library" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAohywFaC0rikmSXWFBig-wXci1j21VC_7olKnS4yZZGXOW6yL2kuQpTAyI1vZg1SZ-JznP-z7Z0719wexzNb2xAjvrbS9KWox9KB3mtJmJXz-bS7BDumpqdAAP0VtWmTEdS2vZrQD8AdTkHJuGctuUvnQKk2xRxzP7LOEa5BVmDXIGPKpf494vNEvMKZ9oTboSSAsDO4MEMqHG1KyQwirXr8WHmaJHO_mIVG9Vpzu_3Nmgw9NOIV39jTWruP8iyp3DwIIw9Lsz81Q"/>
+</div>
+</div>
+</section>
+<!-- Project Section 05 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4"><img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/></div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">Arctic Research Station</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">SVALBARD, NORWAY</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    Aerodynamic volumes elevated above the permafrost, designed for extreme isolation and observation.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="Arctic Research Station" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQp4--XMDmILm06cVogffg7Su-CjsqFk48DSb55naWfN6YyqKU-IAkh6G7wNmUifT8ZO-9tXhVdnszi__45Wjx0OzGkWPHAanNyVXmKmi-pIFFeUSRpS7E4IwHtEWK-KSogFzVkB1mcDhI87nQJOkKJmvzr_OwvH4lX_7bG83KAai8Ra0eAxDBnjeFUHyUo81gUs3ibVKT00xFI_gKMTELULhafqG1PjwwNH9iFzOWW4117h7owrmkpI3RJnJvyn0XuupLRNt8W50"/>
+</div>
+</div>
+</section>
+<!-- Project Section 06 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4"><img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/></div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">Quartz Pavilion</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">KYOTO, JAPAN</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    A crystalline structure exploring the boundaries between opacity and transparency in traditional garden settings.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="Quartz Pavilion" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCfejhjlhqDzZLTdZ-VsVBYHNhEhfXW9-D0rrBL61_or40F9aXV2S5pIT85aaw1HcpO6OSOlmWOdaxXJEdIwaVFKEUypIF04ponZzolTSk1jBYsVzaKGW0pvAVZ0a6OvdH-RRoOQ3zUOuUU6XQhSla8Drwy8BaBlvBKOmxHFQAA-lDiVNAb6FKzb7N2CtFs3ad57jXYKLojZ29QDAHAG6fbUM-IAb1p0R3M6FYWYe7K1B7tTRbXj7rqHx-3j7RP_EbShZuqhvTNn0"/>
+</div>
+</div>
+</section>
+<!-- Project Section 07 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4"><img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/></div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">Silent Chapel</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">ALENTEJO, PORTUGAL</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    Single-pour concrete vessel capturing the rotation of the sun through a singular zenithal opening.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="Silent Chapel" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBy-EG5g_VLNh6IakJyZsaMGDks6PxyGDzozyN5ANGlT-Ne5zqgFJREgmoarwafahEj7sCSI0uc8MixONtyK21o8ZGuEbrXu-vFEQ3f6ko-HPNVRis65gh0BA2N79VpwsgBXrHIFFr32AGKaf_F7nd7RLo-4gjGcSLDFADX7JU3mhMsWCpv-oJgN0VdXdgCdx08Bta__xENFEt0ePcm7n74SyxuZC8D8JyekGsXD6vVn7_bNBfR3FGGcfb9QbVgL6VR19O1pxNZ81o"/>
+</div>
+</div>
+</section>
+<!-- Project Section 08 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4"><img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/></div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">The Grotto House</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">CAPRI, ITALY</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    Submerged residential quarters carved from coastal limestone, blurring the line between sea and home.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="The Grotto House" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLZWCpUvZdEAhIMvyAYM6XL6V1Ggfdzx7Ps_gMXtV7VZXnggulHJZvS6HyqDgABJmtlnKyxHbH5jlHh7lDaWmX5lt2mW1HluW3mZRQGj-BjWQV7H0tfvU4SUl8U5KtRyb7KeRlFCw2cNwfHyMMGeESQLr8fnBUUeaZte-LrG7vq7mET8HJdtrhkTX_1Oraz_0uQ8ZNjHtj-QLXjWFyk5-4e2QpY4iv-IEfY2SE_wgqhZJH5M7a-9D3Y0QIhFgpLut5VnPOJVYZiOA"/>
+</div>
+</div>
+</section>
+<!-- Project Section 09 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4"><img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/></div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">Void Tower</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">DUBAI, UAE</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    A vertical void that acts as a thermal chimney, reimagining the skyscraper as a breathing apparatus.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="Void Tower" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBS-stPLFozad5XRo4m8N-2uc9NewyJhR-wuM3N7D8Z58qVnYU7fhr_uNc0M5_EzgqCfRxQCDpNwG_pJpFQYdIRjLLrCaSSiyvWWriiPWn4DoRBmiumntLTIvQ1E23wb7JROe-nl2YTtukjmBSCpf_2pygVLTOqrFL5RHmI6FSzcIDa7qewNZqJTp6ks9LYCGrmpyX_nmUcS3r9GGfjdd1hK02vOpMP22KicBvpkxLJYkZiEio_l80ErFHa9cZ9DmzgXPwVphDkxU"/>
+</div>
+</div>
+</section>
+<!-- Project Section 10 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4"><img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/></div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">The Kinetic Bridge</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">SEOUL, SOUTH KOREA</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    Transformative geometry across the Han River, shifting its profile to match tidal flow.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="The Kinetic Bridge" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEeYHreFarpgWitqThVJvXXR8eTUVZKkKNDK3JXXdEwvoaady0gMa8W-IXFu2Cjmrrq9pp-PMTMLiJBQ1WA-AivejIHEkF2fCttP-OsQA857QWy9ru-m8Ci1tCgIwDJorm9cJXZ8mcUFSRQ9KN8yh4_6SC_BTGDwBE2-cYiVO2itBXFyGiTCLAztVxoiquEL3xleYVZCcmXON49pIpZRdgb4jQAfTwxbuewhpT2SdgAqsBNjmwieRRbavhALbNQpDBz91aPTNn95I"/>
+</div>
+</div>
+</section>
+<!-- Project Section 11 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4"><img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/></div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">Echo Chamber</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">BERLIN, GERMANY</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    Experimental acoustic venue built within a decommissioned Cold War listening station.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="Echo Chamber" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCF9JnZGOuplpc5SX6QrWHFj4lqOjZkVsVhhkzsdewTdD0iS2PWSNZ_OgEqBxFzHycPpvpdmf6UZPXVG7sg974UgwqAqCj7p0SdI5WQMmc09xk9VbWEmJLqQeGepx0i_3eiPXZWCJY7QoaLZFRLR8Itn89cWia6SHto5xlnHRGcgRj-me2ulYDZaFtyVGNCz0vW3T3trC71imme6wPs6EQdouNvrUm4tF0mkhafpMqEpCNGhBnNFCkEE_EOYADM8XRiiIVbwfB9C94"/>
+</div>
+</div>
+</section>
+<!-- Project Section 12 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4"><img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/></div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">Nomad Shelter</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">GOBI DESERT, MONGOLIA</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    Deployable lightweight shells engineered for thermal resilience and rapid relocation.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="Nomad Shelter" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCe7wqLvHIRaZ9lgSJVjLyuccgnEOy39Srr6WvVqVni_XbWiLa0xhbrLxOUb3zSSs-FlAeZdBDLr7mmRAvN5XAO7fKNndsGQNxgYfkoVoL8-7BT8KBSaNUBvnbAGjfSHhFPDIGwyvRAzxbSeUKS6CuO71abxKKeVxDeLlMY__mnjiz-sYUObYbaFHmFMkMC1JpKi92D9DJBmEvUK0JaaNrt3mT3c_d9iSjyxfDbhdSlaH4yHx5EF0Av60HhFoutoYcuLbiSbFHiiCk"/>
+</div>
+</div>
+</section>
+<!-- Project Section 13 -->
+<section class="project-section grid grid-cols-1 md:grid-cols-12 gap-8 items-start group cursor-pointer" onclick="initTransition(this)">
+<div class="md:col-span-4 flex flex-col items-end text-right pt-8 info-col">
+<div class="mb-4"><img alt="Brand Icon" class="w-10 h-10 object-contain invert" data-purpose="brand-icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr7Wp_3HqKqXkG8E0_4H4Xp9M4tQ-u_uXwQ_v_Q"/></div>
+<h2 class="project-title text-lg font-bold tracking-tight text-black mb-1 uppercase">The Glass Spine</h2>
+<div class="project-meta font-['Inter'] uppercase tracking-[0.15em] text-[10px] font-medium text-on-surface-variant mb-4">STOCKHOLM, SWEDEN</div>
+<p class="project-desc text-[10px] leading-relaxed uppercase tracking-[0.1em] text-on-surface-variant/70 max-w-[240px]">
+                    A 300m linear conservatory connecting three separate urban districts through a year-round microclimate.
+                </p>
+</div>
+<div class="md:col-span-8 overflow-hidden image-col">
+<div class="project-image-wrapper relative aspect-[16/10] bg-surface-container overflow-hidden">
+<img alt="The Glass Spine" class="project-image w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAuG4q8U0lDVSIw0HLiHbCiPq7f8OKNnd9ng034aEzQnKvWDCs2Pk5pVX251RvtqtSW3diTYrNhx2-e2tW0T8Skc9KHnLoIXxAPb2k9qVh72uE2BpXCHmAnU4EI2sf51OpJ6hTFXiMn9S1UNI5MzdXeWXTyVAEitPOYfXsIn6PJCuo7pF9xOk0xzcBg_tJEhq8Tnf8DNH2HFtNzTfX_XEeEinylUp6GJbUBzrFy3Rr8ruWV1E7pDFhjAYagKHLMkDfHbi74PARzvvc"/>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Project Detail Overlay -->
+<div class="fixed inset-0 bg-white z-[60] overflow-y-auto hidden" id="project-detail">
+<div class="fixed top-8 right-12 z-[100] transition-opacity duration-500 opacity-0 pointer-events-none" id="detail-close-container">
+<button class="flex items-center gap-2 text-white hover:text-black transition-all duration-300 bg-black hover:bg-white border border-black px-6 py-3 shadow-xl" onclick="reverseTransition()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+<span class="font-['Inter'] uppercase tracking-[0.2em] text-[11px] font-bold">CLOSE PROJECT</span>
+</button>
+</div>
+<div class="w-full h-[70vh] md:h-[85vh] bg-surface-container" id="detail-hero-target"></div>
+<div class="lg:ml-64 px-12 py-24 max-w-6xl" id="detail-content">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-16">
+<div class="md:col-span-8 flex flex-col gap-12">
+<div id="detail-text-anchor"></div>
+<p class="text-xl leading-relaxed text-black/80 font-light max-w-3xl">
+                    This architectural exploration focuses on the synthesis of material honesty and structural innovation. By leveraging advanced computational design, the project seeks to establish a new vernacular that honors local traditions while embracing global advancements in sustainability.
+                </p>
+<div class="grid grid-cols-2 gap-8">
+<img alt="Process 1" class="w-full aspect-square object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDei7O2myHlzux38waXPZPn7x8NcV0BHP-V_5slc2-RWkRIC9sdjR0XqYoLhHF5MSfeAAato8HKzmQkr8aTHp-5-T1LGUIXSN-2IC8gjpxoCav4Tb8-OFhTH5Zz26lJVYltoRTyZvk8xbAC1PyHljUkDTEQ6n7eUCUlDWDBBW-1xVLZZnXF6AsN6A5c_OTQb9L0w2utAoUutfR88aYD6L1Fy93mr9eq7YSM_B3360886pQSi8U6Mfzml_lldv3iNV82iUPdCE94na8"/>
+<img alt="Process 2" class="w-full aspect-square object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCj1JHLUODT0UIRgIBd4hpz7KFRU_Rqif3hFUNBXXdQjIYjeVlQ66pxhR2P_C267hVJG-Dsw4zANmcK1l0GeEXtO_14zz9brz_nHT32PFLkPAoI6NvZAzW31vKx16p00rk10zT_uxG7NsZ0BV5hvTj26J1Urs0aoL0ajGpXUSFcjOh-gnwwAQOQTh_hNFSbQljWYPO5eyaunIEsIYweldFgcFO9gGkIA4h4BcB4mQJARSfMRNirCQUtSBKwRme2hDBVIenVLj9G9rM"/>
+</div>
+</div>
+<div class="md:col-span-4 flex flex-col gap-8">
+<div class="flex flex-col gap-1">
+<span class="text-[10px] font-bold tracking-[0.2em] text-black">COLLABORATORS</span>
+<span class="text-[12px] text-black/60">Arup Engineering</span>
+<span class="text-[12px] text-black/60">Landscape Partners Ltd.</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-[10px] font-bold tracking-[0.2em] text-black">SIZE</span>
+<span class="text-[12px] text-black/60">Varies per Project</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Dynamic Footer -->
+<footer class="lg:ml-64 bg-white pt-24 pb-32 px-12 border-t border-black/5" id="footer">
+<div class="max-w-6xl mx-auto px-12">
+<div class="flex justify-center mb-24">
+<button class="font-['Inter'] uppercase tracking-[0.2em] text-[10px] font-bold text-black hover:opacity-50 transition-opacity" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">BACK TO TOP</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-x-12 gap-y-8 border-t border-black/5 pt-16">
+<div class="footer-column group cursor-pointer">
+<div class="flex items-center justify-between md:justify-start md:gap-2 mb-8 toggle-header">
+<h3 class="text-[11px] font-bold tracking-[0.2em] text-black uppercase">EMAIL</h3>
+<span class="material-symbols-outlined text-[16px] text-black/40 group-hover:text-black transition-transform duration-300 toggle-icon">add</span>
+</div>
+<div class="footer-content hidden flex flex-col gap-6 overflow-hidden transition-all duration-500">
+<div class="flex justify-between items-center gap-4">
+<span class="text-[10px] font-bold tracking-tight text-black uppercase">NEW PROJECTS</span>
+<a class="text-[11px] tracking-tight text-black underline decoration-black/20" href="mailto:newbiz@studio.arch">newbiz@studio.arch</a>
+</div>
+<div class="flex justify-between items-center gap-4">
+<span class="text-[10px] font-bold tracking-tight text-black uppercase">PRESS</span>
+<a class="text-[11px] tracking-tight text-black underline decoration-black/20" href="mailto:press@studio.arch">press@studio.arch</a>
+</div>
+</div>
+</div>
+<div class="footer-column group cursor-pointer">
+<div class="flex items-center justify-between md:justify-start md:gap-2 mb-8 toggle-header">
+<h3 class="text-[11px] font-bold tracking-[0.2em] text-black uppercase">OFFICE</h3>
+<span class="material-symbols-outlined text-[16px] text-black/40 group-hover:text-black transition-transform duration-300 toggle-icon">add</span>
+</div>
+<div class="footer-content hidden flex flex-col gap-2">
+<span class="text-[10px] text-black/60 uppercase tracking-widest">COPENHAGEN</span>
+<span class="text-[10px] text-black/60 uppercase tracking-widest">NEW YORK</span>
+<span class="text-[10px] text-black/60 uppercase tracking-widest">LONDON</span>
+</div>
+</div>
+<div class="footer-column group cursor-pointer">
+<div class="flex items-center justify-between md:justify-start md:gap-2 mb-8 toggle-header">
+<h3 class="text-[11px] font-bold tracking-[0.2em] text-black uppercase">SOCIAL</h3>
+<span class="material-symbols-outlined text-[16px] text-black/40 group-hover:text-black transition-transform duration-300 toggle-icon">add</span>
+</div>
+<div class="footer-content hidden flex flex-col gap-2">
+<a class="text-[10px] text-black/60 uppercase hover:text-black" href="#">Instagram</a>
+<a class="text-[10px] text-black/60 uppercase hover:text-black" href="#">LinkedIn</a>
+</div>
+</div>
+<div class="footer-column group cursor-pointer">
+<div class="flex items-center justify-between md:justify-start md:gap-2 mb-8 toggle-header">
+<h3 class="text-[11px] font-bold tracking-[0.2em] text-black uppercase">LEGAL</h3>
+<span class="material-symbols-outlined text-[16px] text-black/40 group-hover:text-black transition-transform duration-300 toggle-icon">add</span>
+</div>
+<div class="footer-content hidden flex flex-col gap-2">
+<a class="text-[10px] text-black/60 uppercase hover:text-black" href="#">Privacy Policy</a>
+<a class="text-[10px] text-black/60 uppercase hover:text-black" href="#">Terms of Use</a>
+</div>
+</div>
+</div>
+<div class="mt-32 pt-12 border-t border-black/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+<div class="flex flex-col gap-2">
+<span class="text-[9px] font-bold tracking-[0.2em] uppercase">STUDIO © 2024</span>
+<span class="text-[8px] tracking-[0.1em] text-on-surface-variant uppercase">All Rights Reserved</span>
+</div>
+<div class="flex flex-col gap-2">
+<span class="text-[9px] font-bold tracking-[0.1em] uppercase">Connect</span>
+<span class="text-[10px] tracking-[0.05em] text-on-surface-variant">info@studio.arch</span>
+</div>
+</div>
+</div>
+</footer>
+<!-- Bottom Navigation for Mobile -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-sm z-50 px-6 py-4 flex justify-between items-center shadow-2xl">
+<div class="flex flex-col items-center gap-1 text-black">
+<span class="material-symbols-outlined text-[20px]">architecture</span>
+<span class="text-[8px] font-bold tracking-tighter">WORKS</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-black/40">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+<span class="text-[8px] font-bold tracking-tighter">STUDIO</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-black/40">
+<span class="material-symbols-outlined text-[20px]">mail</span>
+<span class="text-[8px] font-bold tracking-tighter">CONTACT</span>
+</div>
+</nav>
+<script>
+    let activeSection = null;
+    let scrollTimeout;
+
+    // Refined Scroll Trigger
+    window.addEventListener('scroll', () => {
+        if (!document.body.classList.contains('detail-active')) {
+            document.body.classList.add('is-scrolling');
+            
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                document.body.classList.remove('is-scrolling');
+            }, 300); // Slightly longer timeout for smoother return
+        }
+    });
+
+    function initTransition(section) {
+        activeSection = section;
+        const image = section.querySelector('.project-image');
+        const title = section.querySelector('.project-title');
+        const meta = section.querySelector('.project-meta');
+        const sections = document.querySelectorAll('.project-section');
+        const footer = document.getElementById('footer');
+        const detailOverlay = document.getElementById('project-detail');
+        const closeBtnContainer = document.getElementById('detail-close-container');
+        const detailHeroTarget = document.getElementById('detail-hero-target');
+        const detailContent = document.getElementById('detail-content');
+
+        const imgRect = image.getBoundingClientRect();
+        const titleRect = title.getBoundingClientRect();
+        const metaRect = meta.getBoundingClientRect();
+
+        const transitioningImg = image.cloneNode(true);
+        transitioningImg.classList.add('transitioning-hero');
+        transitioningImg.style.top = imgRect.top + 'px';
+        transitioningImg.style.left = imgRect.left + 'px';
+        transitioningImg.style.width = imgRect.width + 'px';
+        transitioningImg.style.height = imgRect.height + 'px';
+        transitioningImg.style.objectFit = 'cover';
+        document.body.appendChild(transitioningImg);
+
+        const transitioningTitle = title.cloneNode(true);
+        transitioningTitle.classList.add('transitioning-text');
+        transitioningTitle.style.top = titleRect.top + 'px';
+        transitioningTitle.style.left = titleRect.left + 'px';
+        transitioningTitle.style.width = titleRect.width + 'px';
+        transitioningTitle.style.fontSize = '18px';
+        document.body.appendChild(transitioningTitle);
+
+        const transitioningMeta = meta.cloneNode(true);
+        transitioningMeta.classList.add('transitioning-text');
+        transitioningMeta.style.top = metaRect.top + 'px';
+        transitioningMeta.style.left = metaRect.left + 'px';
+        transitioningMeta.style.width = metaRect.width + 'px';
+        document.body.appendChild(transitioningMeta);
+
+        sections.forEach(s => s.classList.add('fade-out'));
+        footer.classList.add('fade-out');
+
+        requestAnimationFrame(() => {
+            detailOverlay.classList.remove('hidden');
+            document.body.classList.add('detail-active');
+            const targetRect = detailHeroTarget.getBoundingClientRect();
+            
+            transitioningImg.style.top = '0px';
+            transitioningImg.style.left = '0px';
+            transitioningImg.style.width = '100vw';
+            transitioningImg.style.height = '85vh';
+            transitioningImg.style.filter = 'grayscale(0)';
+
+            transitioningTitle.style.top = (targetRect.bottom + 80) + 'px';
+            transitioningTitle.style.left = (window.innerWidth >= 1024 ? 320 : 48) + 'px';
+            transitioningTitle.style.fontSize = '32px';
+            
+            transitioningMeta.style.top = (targetRect.bottom + 130) + 'px';
+            transitioningMeta.style.left = (window.innerWidth >= 1024 ? 320 : 48) + 'px';
+        });
+
+        setTimeout(() => {
+            detailContent.classList.add('show');
+            closeBtnContainer.classList.remove('pointer-events-none');
+            closeBtnContainer.classList.add('opacity-100');
+            
+            detailHeroTarget.innerHTML = `<img class="w-full h-full object-cover" src="${image.src}"/>`;
+            
+            const titleWrap = document.createElement('div');
+            titleWrap.id = 'detail-title-block';
+            titleWrap.className = 'mb-16';
+            titleWrap.innerHTML = `
+                <h1 class="text-4xl font-bold tracking-tight text-black mb-2 uppercase">${title.innerText}</h1>
+                <div class="font-['Inter'] uppercase tracking-[0.15em] text-[12px] font-medium text-on-surface-variant">${meta.innerText}</div>
+            `;
+            document.getElementById('detail-text-anchor').appendChild(titleWrap);
+
+            document.body.removeChild(transitioningImg);
+            document.body.removeChild(transitioningTitle);
+            document.body.removeChild(transitioningMeta);
+            
+            detailOverlay.scrollTo(0, 0);
+        }, 800);
+    }
+
+    function reverseTransition() {
+        if (!activeSection) return;
+
+        const detailOverlay = document.getElementById('project-detail');
+        const detailContent = document.getElementById('detail-content');
+        const closeBtnContainer = document.getElementById('detail-close-container');
+        const sections = document.querySelectorAll('.project-section');
+        const footer = document.getElementById('footer');
+        
+        const heroImage = detailOverlay.querySelector('#detail-hero-target img');
+        const titleBlock = detailOverlay.querySelector('#detail-title-block');
+
+        const thumbImage = activeSection.querySelector('.project-image');
+        const thumbTitle = activeSection.querySelector('.project-title');
+
+        const thumbImgRect = thumbImage.getBoundingClientRect();
+        const thumbTitleRect = thumbTitle.getBoundingClientRect();
+
+        const heroRect = heroImage.getBoundingClientRect();
+        const titleRect = titleBlock.getBoundingClientRect();
+
+        const transImg = heroImage.cloneNode(true);
+        transImg.classList.add('transitioning-hero');
+        transImg.style.top = heroRect.top + 'px';
+        transImg.style.left = heroRect.left + 'px';
+        transImg.style.width = heroRect.width + 'px';
+        transImg.style.height = heroRect.height + 'px';
+        document.body.appendChild(transImg);
+
+        const transTitle = titleBlock.querySelector('h1').cloneNode(true);
+        transTitle.classList.add('transitioning-text');
+        transTitle.style.top = titleRect.top + 'px';
+        transTitle.style.left = titleRect.left + 'px';
+        transTitle.style.width = 'auto';
+        transTitle.style.fontSize = '32px';
+        document.body.appendChild(transTitle);
+
+        detailContent.classList.remove('show');
+        closeBtnContainer.classList.add('pointer-events-none');
+        closeBtnContainer.classList.remove('opacity-100');
+        
+        requestAnimationFrame(() => {
+            detailOverlay.classList.add('hidden');
+            document.body.classList.remove('detail-active');
+            
+            transImg.style.top = thumbImgRect.top + 'px';
+            transImg.style.left = thumbImgRect.left + 'px';
+            transImg.style.width = thumbImgRect.width + 'px';
+            transImg.style.height = thumbImgRect.height + 'px';
+            transImg.style.filter = 'grayscale(10%)';
+
+            transTitle.style.top = thumbTitleRect.top + 'px';
+            transTitle.style.left = thumbTitleRect.left + 'px';
+            transTitle.style.fontSize = '18px';
+
+            sections.forEach(s => s.classList.remove('fade-out'));
+            footer.classList.remove('fade-out');
+        });
+
+        setTimeout(() => {
+            document.body.removeChild(transImg);
+            document.body.removeChild(transTitle);
+            document.getElementById('detail-hero-target').innerHTML = '';
+            document.getElementById('detail-text-anchor').innerHTML = '';
+            activeSection = null;
+        }, 800);
+    }
+
+    // Footer toggle logic
+    document.querySelectorAll('.footer-column').forEach(column => {
+        column.addEventListener('click', () => {
+            const content = column.querySelector('.footer-content');
+            const icon = column.querySelector('.toggle-icon');
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(45deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        });
+    });
+</script>
+<script>
+    function toggleSearch() {
+        const overlay = document.getElementById('search-overlay');
+        if (overlay.classList.contains('hidden')) {
+            overlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        } else {
+            overlay.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    }
+</script>
+</body></html>
