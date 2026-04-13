@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Arch Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="text-on-surface">
+<!-- Initial Loader -->
+<div id="loader-bg" class="fixed inset-0 bg-black z-[200]"></div>
+<div id="loader-container" class="fixed inset-0 flex items-center justify-center z-[201] pointer-events-none">
+    <div id="loader-text" class="text-white text-4xl md:text-6xl font-bold tracking-tighter leading-none uppercase whitespace-nowrap">STUDIO</div>
+</div>
+
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-white/80 dark:bg-black/80 backdrop-blur-md border-b border-black/5">
+    <div class="flex justify-between items-center w-full px-12 py-8">
+        <div class="flex items-center gap-4">
+            <button class="back-button material-symbols-outlined text-black hidden" id="search-trigger" onclick="window.toggleSearch()">arrow_back</button>
+            <div id="nav-logo" class="text-xl font-bold tracking-tighter leading-none text-black dark:text-white opacity-0">STUDIO</div>
+        </div>
+        <div class="hidden md:flex gap-x-8 items-center">
+            <a class="font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black dark:text-white border-b border-black dark:border-white pb-1" href="#">ARCHITECTURE</a>
+            <a class="font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-opacity duration-300" href="#">INTERIORS</a>
+            <a class="font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-opacity duration-300" href="#">LANDSCAPE</a>
+            <a class="font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-opacity duration-300" href="#">PLANNING</a>
+            <a class="font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-opacity duration-300" href="#">PRODUCTS</a>
+            <div class="flex items-center gap-1 font-['Inter'] uppercase tracking-[0.05em] text-[12px] font-medium text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-opacity duration-300">
+                <span>COMPLETED</span>
+                <span class="material-symbols-outlined text-[14px]">check_circle</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="material-symbols-outlined text-black dark:text-white" id="search-trigger" onclick="window.toggleSearch()">search</button>
+            <button class="md:hidden material-symbols-outlined text-black dark:text-white" id="search-trigger" onclick="window.toggleSearch()">menu</button>
+        </div>
+    </div>
+</nav>
+
+<div class="fixed inset-0 bg-white/95 backdrop-blur-md z-[70] hidden flex flex-col items-center justify-start pt-32" id="search-overlay">
+    <div class="w-full max-w-md px-8">
+        <div class="flex justify-end mb-12">
+            <button class="material-symbols-outlined text-black text-3xl" onclick="window.toggleSearch()">close</button>
+        </div>
+        <div class="flex flex-col items-start">
+            <div class="search-input-container mb-8">
+                <span class="material-symbols-outlined text-2xl">search</span>
+                <div class="search-cursor"></div>
+            </div>
+            <div class="flex flex-col gap-4">
+                <a class="search-category font-['Inter'] uppercase tracking-[0.2em] text-lg" href="#">COMPLETED</a>
+                <a class="search-category font-['Inter'] uppercase tracking-[0.2em] text-lg" href="#">FRANCE</a>
+                <a class="search-category active font-['Inter'] uppercase tracking-[0.2em] text-lg" href="#">EDUCATION</a>
+                <a class="search-category font-['Inter'] uppercase tracking-[0.2em] text-lg" href="#">MUSEUM</a>
+                <a class="search-category font-['Inter'] uppercase tracking-[0.2em] text-lg" href="#">SUSTAINABILITY</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SideNavBar -->
+<aside class="hidden lg:flex fixed left-0 top-0 h-full w-64 z-40 bg-[#f3f3f4] dark:bg-[#1a1a1a] flex-col pt-32 px-8 gap-y-4">
+    <div class="flex flex-col mb-4">
+        <span class="font-['Inter'] uppercase tracking-[0.05em] text-[10px] text-[#474747] dark:text-[#a3a3a3]">PROJECT SPECS</span>
+        <span class="text-[8px] tracking-[0.2em] font-light opacity-50">TECHNICAL DATA</span>
+    </div>
+    <div class="flex flex-col gap-y-6">
+        <div class="flex items-center gap-3 text-black dark:text-white font-bold cursor-pointer group">
+            <span class="material-symbols-outlined text-[18px]">location_on</span>
+            <span class="font-['Inter'] uppercase tracking-[0.1em] text-[10px]">LOCATION</span>
+        </div>
+        <div class="flex items-center gap-3 text-[#474747] dark:text-[#a3a3a3] hover:text-black dark:hover:text-white transition-colors cursor-pointer group">
+            <span class="material-symbols-outlined text-[18px]">calendar_today</span>
+            <span class="font-['Inter'] uppercase tracking-[0.1em] text-[10px]">YEAR</span>
+        </div>
+        <div class="flex items-center gap-3 text-[#474747] dark:text-[#a3a3a3] hover:text-black dark:hover:text-white transition-colors cursor-pointer group">
+            <span class="material-symbols-outlined text-[18px]">domain</span>
+            <span class="font-['Inter'] uppercase tracking-[0.1em] text-[10px]">SECTOR</span>
+        </div>
+        <div class="flex items-center gap-3 text-[#474747] dark:text-[#a3a3a3] hover:text-black dark:hover:text-white transition-colors cursor-pointer group">
+            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+            <span class="font-['Inter'] uppercase tracking-[0.1em] text-[10px]">STATUS</span>
+        </div>
+    </div>
+    <div class="mt-auto pb-12">
+        <div class="h-[1px] w-full bg-black/10 dark:bg-white/10 mb-6"></div>
+        <p class="text-[9px] leading-relaxed text-[#474747] dark:text-[#a3a3a3] uppercase tracking-widest">
+            Curating space through the lens of structural silence.
+        </p>
+    </div>
+</aside>
+
+<!-- Main Content Canvas -->
+<main class="lg:ml-64 pt-48 pb-64 px-6 md:px-12 flex flex-col items-center" id="main-content">
+    <div class="max-w-6xl w-full flex flex-col gap-y-48" id="projects-container">
+        <!-- Projects will be dynamically inserted here -->
+    </div>
+</main>
+
+<!-- Project Detail Overlay -->
+<div class="fixed inset-0 bg-white z-[60] overflow-y-auto hidden" id="project-detail">
+    <div class="fixed top-8 right-12 z-[100] transition-opacity duration-500 opacity-0 pointer-events-none" id="detail-close-container">
+        <button class="flex items-center gap-2 text-white hover:text-black transition-all duration-300 bg-black hover:bg-white border border-black px-6 py-3 shadow-xl" onclick="window.reverseTransition()">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+            <span class="font-['Inter'] uppercase tracking-[0.2em] text-[11px] font-bold">CLOSE PROJECT</span>
+        </button>
+    </div>
+    <div class="w-full h-[70vh] md:h-[85vh] bg-surface-container" id="detail-hero-target"></div>
+    <div class="lg:ml-64 px-12 py-24 max-w-6xl" id="detail-content">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-16">
+            <div class="md:col-span-8 flex flex-col gap-12">
+                <div id="detail-text-anchor"></div>
+                <p class="text-xl leading-relaxed text-black/80 font-light max-w-3xl">
+                    This architectural exploration focuses on the synthesis of material honesty and structural innovation. By leveraging advanced computational design, the project seeks to establish a new vernacular that honors local traditions while embracing global advancements in sustainability.
+                </p>
+                <div class="grid grid-cols-2 gap-8">
+                    <img alt="Process 1" class="w-full aspect-square object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDei7O2myHlzux38waXPZPn7x8NcV0BHP-V_5slc2-RWkRIC9sdjR0XqYoLhHF5MSfeAAato8HKzmQkr8aTHp-5-T1LGUIXSN-2IC8gjpxoCav4Tb8-OFhTH5Zz26lJVYltoRTyZvk8xbAC1PyHljUkDTEQ6n7eUCUlDWDBBW-1xVLZZnXF6AsN6A5c_OTQb9L0w2utAoUutfR88aYD6L1Fy93mr9eq7YSM_B3360886pQSi8U6Mfzml_lldv3iNV82iUPdCE94na8"/>
+                    <img alt="Process 2" class="w-full aspect-square object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCj1JHLUODT0UIRgIBd4hpz7KFRU_Rqif3hFUNBXXdQjIYjeVlQ66pxhR2P_C267hVJG-Dsw4zANmcK1l0GeEXtO_14zz9brz_nHT32PFLkPAoI6NvZAzW31vKx16p00rk10zT_uxG7NsZ0BV5hvTj26J1Urs0aoL0ajGpXUSFcjOh-gnwwAQOQTh_hNFSbQljWYPO5eyaunIEsIYweldFgcFO9gGkIA4h4BcB4mQJARSfMRNirCQUtSBKwRme2hDBVIenVLj9G9rM"/>
+                </div>
+            </div>
+            <div class="md:col-span-4 flex flex-col gap-8">
+                <div class="flex flex-col gap-1">
+                    <span class="text-[10px] font-bold tracking-[0.2em] text-black">COLLABORATORS</span>
+                    <span class="text-[12px] text-black/60">Arup Engineering</span>
+                    <span class="text-[12px] text-black/60">Landscape Partners Ltd.</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <span class="text-[10px] font-bold tracking-[0.2em] text-black">SIZE</span>
+                    <span class="text-[12px] text-black/60">Varies per Project</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dynamic Footer -->
+<footer class="lg:ml-64 bg-white pt-24 pb-32 px-12 border-t border-black/5" id="footer">
+    <div class="max-w-6xl mx-auto px-12">
+        <div class="flex justify-center mb-24">
+            <button class="font-['Inter'] uppercase tracking-[0.2em] text-[10px] font-bold text-black hover:opacity-50 transition-opacity" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">BACK TO TOP</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-x-12 gap-y-8 border-t border-black/5 pt-16">
+            <div class="footer-column group cursor-pointer">
+                <div class="flex items-center justify-between md:justify-start md:gap-2 mb-8 toggle-header">
+                    <h3 class="text-[11px] font-bold tracking-[0.2em] text-black uppercase">EMAIL</h3>
+                    <span class="material-symbols-outlined text-[16px] text-black/40 group-hover:text-black transition-transform duration-300 toggle-icon">add</span>
+                </div>
+                <div class="footer-content hidden flex flex-col gap-6 overflow-hidden transition-all duration-500">
+                    <div class="flex justify-between items-center gap-4">
+                        <span class="text-[10px] font-bold tracking-tight text-black uppercase">NEW PROJECTS</span>
+                        <a class="text-[11px] tracking-tight text-black underline decoration-black/20" href="mailto:newbiz@studio.arch">newbiz@studio.arch</a>
+                    </div>
+                    <div class="flex justify-between items-center gap-4">
+                        <span class="text-[10px] font-bold tracking-tight text-black uppercase">PRESS</span>
+                        <a class="text-[11px] tracking-tight text-black underline decoration-black/20" href="mailto:press@studio.arch">press@studio.arch</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-column group cursor-pointer">
+                <div class="flex items-center justify-between md:justify-start md:gap-2 mb-8 toggle-header">
+                    <h3 class="text-[11px] font-bold tracking-[0.2em] text-black uppercase">OFFICE</h3>
+                    <span class="material-symbols-outlined text-[16px] text-black/40 group-hover:text-black transition-transform duration-300 toggle-icon">add</span>
+                </div>
+                <div class="footer-content hidden flex flex-col gap-2">
+                    <span class="text-[10px] text-black/60 uppercase tracking-widest">COPENHAGEN</span>
+                    <span class="text-[10px] text-black/60 uppercase tracking-widest">NEW YORK</span>
+                    <span class="text-[10px] text-black/60 uppercase tracking-widest">LONDON</span>
+                </div>
+            </div>
+            <div class="footer-column group cursor-pointer">
+                <div class="flex items-center justify-between md:justify-start md:gap-2 mb-8 toggle-header">
+                    <h3 class="text-[11px] font-bold tracking-[0.2em] text-black uppercase">SOCIAL</h3>
+                    <span class="material-symbols-outlined text-[16px] text-black/40 group-hover:text-black transition-transform duration-300 toggle-icon">add</span>
+                </div>
+                <div class="footer-content hidden flex flex-col gap-2">
+                    <a class="text-[10px] text-black/60 uppercase hover:text-black" href="#">Instagram</a>
+                    <a class="text-[10px] text-black/60 uppercase hover:text-black" href="#">LinkedIn</a>
+                </div>
+            </div>
+            <div class="footer-column group cursor-pointer">
+                <div class="flex items-center justify-between md:justify-start md:gap-2 mb-8 toggle-header">
+                    <h3 class="text-[11px] font-bold tracking-[0.2em] text-black uppercase">LEGAL</h3>
+                    <span class="material-symbols-outlined text-[16px] text-black/40 group-hover:text-black transition-transform duration-300 toggle-icon">add</span>
+                </div>
+                <div class="footer-content hidden flex flex-col gap-2">
+                    <a class="text-[10px] text-black/60 uppercase hover:text-black" href="#">Privacy Policy</a>
+                    <a class="text-[10px] text-black/60 uppercase hover:text-black" href="#">Terms of Use</a>
+                </div>
+            </div>
+        </div>
+        <div class="mt-32 pt-12 border-t border-black/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+            <div class="flex flex-col gap-2">
+                <span class="text-[9px] font-bold tracking-[0.2em] uppercase">STUDIO © 2024</span>
+                <span class="text-[8px] tracking-[0.1em] text-on-surface-variant uppercase">All Rights Reserved</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <span class="text-[9px] font-bold tracking-[0.1em] uppercase">Connect</span>
+                <span class="text-[10px] tracking-[0.05em] text-on-surface-variant">info@studio.arch</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Bottom Navigation for Mobile -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-sm z-50 px-6 py-4 flex justify-between items-center shadow-2xl">
+    <div class="flex flex-col items-center gap-1 text-black">
+        <span class="material-symbols-outlined text-[20px]">architecture</span>
+        <span class="text-[8px] font-bold tracking-tighter">WORKS</span>
+    </div>
+    <div class="flex flex-col items-center gap-1 text-black/40">
+        <span class="material-symbols-outlined text-[20px]">explore</span>
+        <span class="text-[8px] font-bold tracking-tighter">STUDIO</span>
+    </div>
+    <div class="flex flex-col items-center gap-1 text-black/40">
+        <span class="material-symbols-outlined text-[20px]">mail</span>
+        <span class="text-[8px] font-bold tracking-tighter">CONTACT</span>
+    </div>
+</nav>
+
+<script type="module" src="/main.js"></script>
+</body>
+</html>
